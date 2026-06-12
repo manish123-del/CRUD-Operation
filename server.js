@@ -1,5 +1,5 @@
-const express = require('express');
-const { randomUUID } = require('crypto');
+const express = require("express");
+const { randomUUID } = require("crypto");
 
 const app = express();
 app.use(express.json());
@@ -7,31 +7,34 @@ app.use(express.json());
 const users = new Map();
 
 const isValidEmail = (email) => {
-  return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 };
 
-const isValidName = (name) => typeof name === 'string' && name.trim().length >= 2;
+const isValidName = (name) =>
+  typeof name === "string" && name.trim().length >= 2;
 const isValidAge = (age) => Number.isInteger(age) && age > 0 && age <= 120;
 
-app.get('/users', (req, res) => {
+app.get("/users", (req, res) => {
   res.json(Array.from(users.values()));
 });
 
-app.get('/users/:id', (req, res) => {
+app.get("/users/:id", (req, res) => {
   const user = users.get(req.params.id);
   if (!user) {
-    return res.status(404).json({ error: 'User not found' });
+    return res.status(404).json({ error: "User not found" });
   }
   res.json(user);
 });
 
-app.post('/users', (req, res) => {
+app.post("/users", (req, res) => {
   const { name, email, age } = req.body;
   const errors = [];
 
-  if (!isValidName(name)) errors.push('Name is required and must be at least 2 characters long.');
-  if (!isValidEmail(email)) errors.push('A valid email is required.');
-  if (!isValidAge(age)) errors.push('Age is required and must be an integer between 1 and 120.');
+  if (!isValidName(name))
+    errors.push("Name is required and must be at least 2 characters long.");
+  if (!isValidEmail(email)) errors.push("A valid email is required.");
+  if (!isValidAge(age))
+    errors.push("Age is required and must be an integer between 1 and 120.");
 
   if (errors.length > 0) {
     return res.status(400).json({ errors });
@@ -43,23 +46,23 @@ app.post('/users', (req, res) => {
   res.status(201).json(user);
 });
 
-app.put('/users/:id', (req, res) => {
+app.put("/users/:id", (req, res) => {
   const existingUser = users.get(req.params.id);
   if (!existingUser) {
-    return res.status(404).json({ error: 'User not found' });
+    return res.status(404).json({ error: "User not found" });
   }
 
   const { name, email, age } = req.body;
   const errors = [];
 
   if (name !== undefined && !isValidName(name)) {
-    errors.push('Name must be at least 2 characters long if provided.');
+    errors.push("Name must be at least 2 characters long if provided.");
   }
   if (email !== undefined && !isValidEmail(email)) {
-    errors.push('Email must be valid if provided.');
+    errors.push("Email must be valid if provided.");
   }
   if (age !== undefined && !isValidAge(age)) {
-    errors.push('Age must be an integer between 1 and 120 if provided.');
+    errors.push("Age must be an integer between 1 and 120 if provided.");
   }
 
   if (errors.length > 0) {
@@ -70,23 +73,23 @@ app.put('/users/:id', (req, res) => {
     ...existingUser,
     ...(name !== undefined ? { name: name.trim() } : {}),
     ...(email !== undefined ? { email: email.trim() } : {}),
-    ...(age !== undefined ? { age } : {})
+    ...(age !== undefined ? { age } : {}),
   };
 
   users.set(req.params.id, updatedUser);
   res.json(updatedUser);
 });
 
-app.delete('/users/:id', (req, res) => {
+app.delete("/users/:id", (req, res) => {
   if (!users.has(req.params.id)) {
-    return res.status(404).json({ error: 'User not found' });
+    return res.status(404).json({ error: "User not found" });
   }
   users.delete(req.params.id);
   res.status(204).send();
 });
 
 app.use((req, res) => {
-  res.status(404).json({ error: 'Endpoint not found' });
+  res.status(404).json({ error: "Endpoint not found" });
 });
 
 const port = process.env.PORT || 3000;
